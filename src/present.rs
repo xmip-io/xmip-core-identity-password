@@ -14,7 +14,7 @@
 
 use authenticate::AuthenticateError;
 use authenticate::present::{
-    Channel, Exchange, Form, Frame, Identity, Once, Presenter, Said, clear_refused, unpresented,
+    Channel, Exchange, Form, Frame, Identity, Once, Presenter, Said, kept_secret, unpresented,
 };
 use xcore::{Mechanism, SecretKind};
 
@@ -50,9 +50,7 @@ impl Presenter for PasswordPresenter {
         if form != PLAIN {
             return Err(unpresented(&self.mechanism(), form));
         }
-        if !channel.is_protected() {
-            return Err(clear_refused(&self.mechanism(), form, "RFC 4616 section 5"));
-        }
+        kept_secret(&self.mechanism(), form, *channel, "RFC 4616 section 5")?;
         let password = identity.held(SecretKind::Password, "password")?;
         let user = identity.value;
         if user.is_empty() || user.contains('\0') || password.contains('\0') {
