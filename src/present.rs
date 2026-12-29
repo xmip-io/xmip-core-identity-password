@@ -50,7 +50,7 @@ impl Presenter for PasswordPresenter {
         if form != PLAIN {
             return Err(unpresented(&self.mechanism(), form));
         }
-        kept_secret(&self.mechanism(), form, *channel, "RFC 4616 section 5")?;
+        kept_secret(&self.mechanism(), form, channel, "RFC 4616 section 5")?;
         let password = identity.held(SecretKind::Password, "password")?;
         let user = identity.value;
         if user.is_empty() || user.contains('\0') || password.contains('\0') {
