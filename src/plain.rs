@@ -95,39 +95,29 @@ impl Inward for PlainInward {
     }
 
     fn open(&self, name: &str, opening: &Opening<'_>) -> Option<Box<dyn Claiming>> {
-        (name == MECHANISM).then(|| {
-            Box::new(Reading {
-                named: opening.user.map(str::to_string),
-            }) as Box<dyn Claiming>
-        })
+        (name == MECHANISM).then(|| opening.in_one(claimed))
     }
 }
 
-/// One client's PLAIN message, and the user its protocol named before it,
-/// where it named one.
-struct Reading {
-    named: Option<String>,
-}
-
-impl Claiming for Reading {
-    fn step(&mut self, response: &[u8]) -> Result<Claim, AuthenticateError> {
-        let plain = read(response)?;
-        if !plain.authzid.is_empty() && plain.authzid != plain.user {
-            return Err(AuthenticateError::new(format!(
-                "the PLAIN client '{}' asks to act as '{}', which Xmip does not offer",
-                plain.user, plain.authzid
-            )));
-        }
-        if let Some(named) = self.named.as_deref().filter(|named| *named != plain.user) {
-            return Err(AuthenticateError::new(format!(
-                "the PLAIN client names '{}' where its protocol named '{named}'",
-                plain.user
-            )));
-        }
-        Ok(Claim::Presented(
-            Presented::passed(crate::mechanism(), plain.user).with_proof(PASSWORD, plain.password),
-        ))
+/// The claim one client's PLAIN message makes, of the user its protocol named
+/// before it, where it named one.
+fn claimed(named: Option<&str>, response: &[u8]) -> Result<Claim, AuthenticateError> {
+    let plain = read(response)?;
+    if !plain.authzid.is_empty() && plain.authzid != plain.user {
+        return Err(AuthenticateError::new(format!(
+            "the PLAIN client '{}' asks to act as '{}', which Xmip does not offer",
+            plain.user, plain.authzid
+        )));
     }
+    if let Some(named) = named.filter(|named| *named != plain.user) {
+        return Err(AuthenticateError::new(format!(
+            "the PLAIN client names '{}' where its protocol named '{named}'",
+            plain.user
+        )));
+    }
+    Ok(Claim::Presented(
+        Presented::passed(crate::mechanism(), plain.user).with_proof(PASSWORD, plain.password),
+    ))
 }
 
 #[cfg(test)]
