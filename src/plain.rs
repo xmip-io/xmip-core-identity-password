@@ -5,16 +5,16 @@
 //! private.
 //!
 //! The client writes it ([`initial`]) and the far end reads it ([`read`]):
-//! a far end stepping a login through `authenticate::admit` is handed the
+//! a far end stepping a login through `identity::authenticate::admit` is handed the
 //! user and the password as a `password` claim for the gates
 //! ([`PlainInward`]), which ask the store as any `password` claim is asked.
 //! What frames the message — Kafka's `SaslAuthenticate`, an SMTP
 //! `AUTH PLAIN` line in base 64 — stays with the protocol.
 
-use authenticate::AuthenticateError;
-use authenticate::admit::{Claim, Claiming, Inward, Opening};
-use identify::Presented;
-use identify::evidence::PASSWORD;
+use identity::authenticate::AuthenticateError;
+use identity::authenticate::admit::{Claim, Claiming, Inward, Opening};
+use identity::identify::Presented;
+use identity::identify::evidence::PASSWORD;
 
 /// The mechanism's name, as a server lists it.
 pub const MECHANISM: &str = "PLAIN";
@@ -134,7 +134,7 @@ impl Claiming for Reading {
 mod tests {
     use super::*;
 
-    use authenticate::present::Channel;
+    use identity::authenticate::present::Channel;
 
     /// SASL's opening: the channel alone.
     const SASL: Opening<'static> = Opening::on(Channel::protected());

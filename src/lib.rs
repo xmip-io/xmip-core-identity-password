@@ -12,7 +12,7 @@
 //! with the password riding on `Presented::proof` under the name `password`
 //! and never on the record. This gate takes that claim, or one already named
 //! `password`, and asks the store. The store is the capability's
-//! `authenticate::store::CredentialStore`, so that `basic`, `digest` and
+//! `identity::authenticate::store::CredentialStore`, so that `basic`, `digest` and
 //! `scram` verify against the same enrollments without any of them depending
 //! on this crate (ADR-0044).
 //!
@@ -34,11 +34,11 @@ pub use present::PasswordPresenter;
 
 use std::fmt;
 
-use authenticate::store::CredentialStore;
-use authenticate::{AuthenticateError, Authenticator};
 use context::Verified;
-use identify::Presented;
-use identify::evidence::PASSWORD;
+use identity::authenticate::store::CredentialStore;
+use identity::authenticate::{AuthenticateError, Authenticator};
+use identity::identify::Presented;
+use identity::identify::evidence::PASSWORD;
 use xcore::Mechanism;
 
 /// The mechanism this module checks and presents: a username and password
@@ -47,7 +47,7 @@ use xcore::Mechanism;
 /// present it too (ADR-0068, amendment 2026-12-04).
 #[must_use]
 pub fn mechanism() -> Mechanism {
-    authenticate::mechanism::password()
+    identity::authenticate::mechanism::password()
 }
 
 /// Verifies a `username` claim with a `password` proof against a store.
@@ -95,7 +95,7 @@ impl Authenticator for PasswordAuthenticator {
     }
 
     fn verify(&self, presented: &Presented) -> Result<Verified, AuthenticateError> {
-        authenticate::account::user_claim(presented, &self.mechanism())?;
+        identity::authenticate::account::user_claim(presented, &self.mechanism())?;
         let password = presented.proof(PASSWORD).ok_or_else(|| {
             AuthenticateError::new(format!(
                 "no '{PASSWORD}' proof was presented with the username '{}'",
@@ -116,7 +116,7 @@ impl Authenticator for PasswordAuthenticator {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use authenticate::{Acceptance, PartyRegistry, Refusal, authenticate};
+    use identity::authenticate::{Acceptance, PartyRegistry, Refusal, authenticate};
     use xcore::{PartyId, Purpose};
 
     fn verifier() -> PasswordAuthenticator {
@@ -127,7 +127,7 @@ mod tests {
     }
 
     fn claim(username: &str, password: &str) -> Presented {
-        Presented::passed(authenticate::mechanism::username(), username)
+        Presented::passed(identity::authenticate::mechanism::username(), username)
             .with_proof(PASSWORD, password)
     }
 
@@ -177,7 +177,7 @@ mod tests {
 
     #[test]
     fn a_username_without_a_password_proof_is_refused_by_name() {
-        let bare = Presented::passed(authenticate::mechanism::username(), "alice");
+        let bare = Presented::passed(identity::authenticate::mechanism::username(), "alice");
         let failure = verifier()
             .verify(&bare)
             .expect_err("a username without a password proof should be refused");
@@ -190,7 +190,7 @@ mod tests {
 
     #[test]
     fn another_mechanisms_claim_is_not_this_verifiers() {
-        let key = Presented::passed(authenticate::mechanism::api_key(), "k-1")
+        let key = Presented::passed(identity::authenticate::mechanism::api_key(), "k-1")
             .with_proof("api-key", "secret");
         let failure = verifier()
             .verify(&key)

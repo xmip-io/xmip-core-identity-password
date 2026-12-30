@@ -12,8 +12,8 @@
 //! or password holding one is refused before anything is written. No
 //! refusal says the password.
 
-use authenticate::AuthenticateError;
-use authenticate::present::{
+use identity::authenticate::AuthenticateError;
+use identity::authenticate::present::{
     Channel, Exchange, Form, Frame, Identity, Once, Presenter, Said, kept_secret, unpresented,
 };
 use xcore::{Mechanism, SecretKind};

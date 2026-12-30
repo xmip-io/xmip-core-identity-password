@@ -1,10 +1,10 @@
 [package]
-name = "xmip-core-authenticate-password"
+name = "xmip-core-identity-password"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/xmip-io/xmip-core-authenticate-password"
-description = "Authenticate by password: verifies a username and password against the capability's store of salted PBKDF2-HMAC-SHA256 verifiers. A xmip-core-authenticate technology."
+repository = "https://github.com/xmip-io/xmip-core-identity-password"
+description = "Authenticate by password: verifies a username and password against the capability's store of salted PBKDF2-HMAC-SHA256 verifiers. A xmip-core-identity technology."
 publish.workspace = true
 
 [lib]
@@ -13,13 +13,12 @@ path = "src/lib.rs"
 [dependencies]
 # A Technology depends on its parent Capability, never the reverse
 # (repository-model.md), and on no sibling (ADR-0050 section 6). The
-# mechanism is the capability's (`authenticate::mechanism::password`;
+# mechanism is the capability's (`identity::authenticate::mechanism::password`;
 # ADR-0068, amendment 2026-12-04) in xmip-core's types, and the verdict is
 # xmip-core-context's.
-authenticate = { workspace = true }
-# identify for the names a claim carries across the gates (identify::evidence),
+identity = { workspace = true }
+# identify for the names a claim carries across the gates (identity::identify::evidence),
 # declared once for the first gate that writes them and this one that reads.
-identify = { workspace = true }
 xcore = { workspace = true }
 context = { workspace = true }
 
